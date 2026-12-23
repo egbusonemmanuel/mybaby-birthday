@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="A little birthday celebration, made with love for Ruth.">
+  <title>For Ruth, with love</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="opening" id="opening" aria-label="Birthday greeting">
+    <div class="opening-grain" aria-hidden="true"></div>
+    <canvas class="sparkle-canvas" id="sparkle-canvas" aria-hidden="true"></canvas>
+    <button class="golden-box" id="golden-box" type="button" aria-label="Open your birthday surprise">
+      <span class="box-ornament" aria-hidden="true">✦</span>
+      <span class="box-title">For My Love, Ruth</span>
+      <span class="box-prompt"><span class="prompt-dot" aria-hidden="true"></span> Click to open <span class="prompt-dot" aria-hidden="true"></span></span>
+      <span class="box-ornament box-ornament-bottom" aria-hidden="true">✧</span>
+    </button>
+    <div class="birthday-reveal" id="birthday-reveal" aria-live="polite">
+      <span class="reveal-kicker">A little wish, made just for you</span>
+      <h1>Happy Birthday,<br><span>Ruth!</span></h1>
+      <span class="reveal-rule" aria-hidden="true"></span>
+      <button class="enter-button" id="enter-button" type="button">Enter your celebration <span aria-hidden="true">→</span></button>
+    </div>
+    <span class="opening-footer">A celebration of you, from me <span aria-hidden="true">♡</span></span>
+  </div>
+
+  <main class="site" id="site" inert>
+    <header class="site-header">
+      <a class="wordmark" href="#home" aria-label="Ruth, with love">R<span>♡</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#memories">Our memories</a>
+        <a href="#little-things">Love notes</a>
+        <a href="#letter">A letter for you</a>
+      </nav>
+      <a class="header-note" href="#letter">Made with love <span aria-hidden="true">♡</span></a>
+    </header>
+
+    <section class="hero" id="home" tabindex="-1">
+      <div class="hero-stars" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <span class="eyebrow"><span aria-hidden="true">✦</span> Today is all about you <span aria-hidden="true">✦</span></span>
+        <h1>To my favourite<br>person, <span>Ruth.</span></h1>
+        <p class="hero-message">For every laugh, every little moment, and all the love you bring into my life — today, I get to celebrate <em>you</em>.</p>
+        <a class="text-link" href="#memories">A few of our favourite moments <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-portrait">
+        <div class="portrait-frame">
+          <img src="ruth-pictures/IMG_20261218_164642.jpg" alt="Ruth holding her birthday cake" fetchpriority="high">
+        </div>
+        <span class="portrait-caption"><span aria-hidden="true">✧</span> My favourite kind of lovely</span>
+        <span class="portrait-orbit orbit-one" aria-hidden="true"></span>
+        <span class="portrait-orbit orbit-two" aria-hidden="true"></span>
+      </div>
+      <span class="hero-side-note" aria-hidden="true">YOU, ALWAYS &nbsp;·&nbsp; YOU, ALWAYS</span>
+      <span class="hero-bottom-label"><span></span> A little love note from Emmanuel</span>
+    </section>
+
+    <section class="memories section-shell" id="memories">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow"><span aria-hidden="true">01 /</span> The good old days</span>
+          <h2>Little moments,<br><span>big feelings.</span></h2>
+        </div>
+        <p class="section-intro">Some of my favourite memories have you in them. Tap a photo to take a closer look.</p>
+      </div>
+      <div class="photo-grid" id="photo-grid" aria-label="Photo memories with Ruth"></div>
+      <p class="gallery-footnote"><span aria-hidden="true">✧</span> Every picture is a little piece of my heart.</p>
+    </section>
+
+    <section class="notes-section" id="little-things">
+      <div class="section-shell notes-inner">
+        <div class="notes-heading">
+          <span class="eyebrow"><span aria-hidden="true">02 /</span> Open when you need a smile</span>
+          <h2>A few things<br>I want you <span>to know.</span></h2>
+          <p>Four little reminders, wrapped up just for you. Pick one.</p>
+        </div>
+        <div class="note-grid">
+          <button class="note-card" type="button" aria-pressed="false">
+            <span class="note-card-inner">
+              <span class="note-face note-front"><span class="note-number">01</span><span class="note-icon" aria-hidden="true">✧</span><span class="note-label">What I love most<br>about you</span><span class="note-open">Tap to unfold&nbsp; ↗</span></span>
+              <span class="note-face note-back"><span class="note-back-heart" aria-hidden="true">♡</span><span class="note-message">The way you make even ordinary days feel a little more beautiful.</span><span class="note-signoff">Always, me</span></span>
+            </span>
+          </button>
+          <button class="note-card" type="button" aria-pressed="false">
+            <span class="note-card-inner">
+              <span class="note-face note-front"><span class="note-number">02</span><span class="note-icon" aria-hidden="true">✦</span><span class="note-label">My favourite<br>kind of memory</span><span class="note-open">Tap to unfold&nbsp; ↗</span></span>
+              <span class="note-face note-back"><span class="note-back-heart" aria-hidden="true">♡</span><span class="note-message">The little moments with you that I wish I could keep in my pocket forever.</span><span class="note-signoff">You know the ones</span></span>
+            </span>
+          </button>
+          <button class="note-card" type="button" aria-pressed="false">
+            <span class="note-card-inner">
+              <span class="note-face note-front"><span class="note-number">03</span><span class="note-icon" aria-hidden="true">❋</span><span class="note-label">My wish for<br>your new year</span><span class="note-open">Tap to unfold&nbsp; ↗</span></span>
+              <span class="note-face note-back"><span class="note-back-heart" aria-hidden="true">♡</span><span class="note-message">A year that is as kind to you as your heart is to everyone around you.</span><span class="note-signoff">You deserve it all</span></span>
+            </span>
+          </button>
+          <button class="note-card" type="button" aria-pressed="false">
+            <span class="note-card-inner">
+              <span class="note-face note-front"><span class="note-number">04</span><span class="note-icon" aria-hidden="true">♡</span><span class="note-label">A little<br>promise</span><span class="note-open">Tap to unfold&nbsp; ↗</span></span>
+              <span class="note-face note-back"><span class="note-back-heart" aria-hidden="true">♡</span><span class="note-message">I’ll keep choosing you, cheering for you, and finding new reasons to adore you.</span><span class="note-signoff">Your Emmanuel</span></span>
+            </span>
+          </button>
+        </div>
+        <span class="notes-flourish" aria-hidden="true">with love, always</span>
+      </div>
+    </section>
+
+    <section class="letter-section section-shell" id="letter">
+      <div class="letter-decoration" aria-hidden="true">♡</div>
+      <div class="letter">
+        <span class="eyebrow"><span aria-hidden="true">03 /</span> Just between us</span>
+        <h2>My dearest <span>Ruth,</span></h2>
+        <div class="letter-copy">
+          <p>Today is a little reminder of what I hope you already know: how grateful I am that I get to love you, laugh with you, and share all these little moments by your side.</p>
+          <p>I hope this next chapter brings you beautiful surprises, the kind of joy that sneaks up on you, and every good thing your heart has been wishing for. You deserve to feel celebrated today, and every day.</p>
+          <p>Thank you for being exactly, wonderfully you. Whatever this year holds, I’m so glad we get to make more memories together.</p>
+        </div>
+        <div class="letter-signature"><span>All my love,</span><strong>Emmanuel</strong><span class="signature-heart" aria-hidden="true">♡</span></div>
+      </div>
+      <span class="letter-side-ornament" aria-hidden="true">✧</span>
+    </section>
+
+    <footer class="site-footer">
+      <span>For Ruth, with all my heart</span>
+      <span aria-hidden="true">✦ &nbsp; ♡ &nbsp; ✦</span>
+      <span>Made for you by Emmanuel</span>
+    </footer>
+  </main>
+
+  <button class="music-toggle" id="music-toggle" type="button" aria-label="Play soft background music" aria-pressed="false">
+    <span class="music-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+    <span class="music-label">Music</span>
+  </button>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo memory">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close photo">×</button>
+    <button class="lightbox-arrow lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-image" src="" alt="">
+      <figcaption><span class="lightbox-caption" id="lightbox-caption"></span><span class="lightbox-date" id="lightbox-date"></span></figcaption>
+    </figure>
+    <button class="lightbox-arrow lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+  </dialog>
+</body>
+</html>
