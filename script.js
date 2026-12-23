@@ -112,18 +112,21 @@ function enterCelebration() {
   if (opening.classList.contains("is-leaving")) return;
   window.clearTimeout(celebrationTimer);
   window.cancelAnimationFrame(animationFrame);
+  startMusic();
   opening.classList.add("is-leaving");
   site.inert = false;
   site.classList.add("is-visible");
   window.setTimeout(() => {
     opening.hidden = true;
     site.querySelector("#home").focus({ preventScroll: true });
+    initScrollReveals();
   }, 1050);
 }
 
 goldenBox.addEventListener("click", () => {
   if (opened) return;
   opened = true;
+  startMusic();
   opening.classList.add("is-celebrating");
   createBurst();
   celebrationTimer = window.setTimeout(enterCelebration, 3400);
@@ -133,13 +136,36 @@ enterButton.addEventListener("click", enterCelebration);
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
+const siteHeader = document.querySelector("#site-header");
+window.addEventListener("scroll", () => {
+  siteHeader.classList.toggle("is-scrolled", window.scrollY > 36);
+}, { passive: true });
+
+// Reveal sections and cards gently as the visitor scrolls.
+function initScrollReveals() {
+  const targets = document.querySelectorAll(".section-heading, .photo-card, .notes-heading, .note-card, .letter, .gallery-footnote");
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("is-in-view"));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in-view");
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
+  targets.forEach((el) => observer.observe(el));
+}
+
 // Render the provided local photos. Replace a filename or caption here to personalize a card.
 const photoGrid = document.querySelector("#photo-grid");
 const photoPath = (file) => `ruth-pictures/${encodeURIComponent(file)}`;
 
 memories.forEach((memory, index) => {
   const figure = document.createElement("figure");
-  figure.className = "photo-card";
+  figure.className = "photo-card reveal";
+  figure.style.setProperty("--reveal-delay", `${(index % 4) * 70}ms`);
   figure.innerHTML = `
     <button class="photo-button" type="button" data-photo-index="${index}" aria-label="View photo: ${memory.caption}, ${memory.date}">
       <img src="${photoPath(memory.file)}" alt="${memory.caption}" loading="lazy" decoding="async">
@@ -150,25 +176,43 @@ memories.forEach((memory, index) => {
   photoGrid.append(figure);
 });
 
+document.querySelectorAll(".section-heading, .notes-heading, .note-card, .letter, .gallery-footnote").forEach((el, index) => {
+  el.classList.add("reveal");
+  if (el.classList.contains("note-card")) {
+    el.style.setProperty("--reveal-delay", `${(index % 4) * 85}ms`);
+  }
+});
+
 const lightbox = document.querySelector("#lightbox");
 const lightboxImage = document.querySelector("#lightbox-image");
 const lightboxCaption = document.querySelector("#lightbox-caption");
 const lightboxDate = document.querySelector("#lightbox-date");
+const lightboxCounter = document.querySelector("#lightbox-counter");
 let activePhoto = 0;
 
-function showPhoto(index) {
+function showPhoto(index, immediate = false) {
   activePhoto = (index + memories.length) % memories.length;
   const memory = memories[activePhoto];
-  lightboxImage.src = photoPath(memory.file);
-  lightboxImage.alt = memory.caption;
-  lightboxCaption.textContent = memory.caption;
-  lightboxDate.textContent = memory.date;
+  const applyPhoto = () => {
+    lightboxImage.src = photoPath(memory.file);
+    lightboxImage.alt = memory.caption;
+    lightboxCaption.textContent = memory.caption;
+    lightboxDate.textContent = memory.date;
+    lightboxCounter.textContent = `${activePhoto + 1} / ${memories.length}`;
+    lightboxImage.classList.remove("is-changing");
+  };
+  if (immediate) {
+    applyPhoto();
+    return;
+  }
+  lightboxImage.classList.add("is-changing");
+  window.setTimeout(applyPhoto, 110);
 }
 
 photoGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-photo-index]");
   if (!button) return;
-  showPhoto(Number(button.dataset.photoIndex));
+  showPhoto(Number(button.dataset.photoIndex), true);
   lightbox.showModal();
 });
 
@@ -183,6 +227,17 @@ lightbox.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") showPhoto(activePhoto + 1);
 });
 
+// Touch swipe support inside the lightbox for mobile visitors.
+let touchStartX = 0;
+lightbox.addEventListener("touchstart", (event) => {
+  touchStartX = event.changedTouches[0].clientX;
+}, { passive: true });
+lightbox.addEventListener("touchend", (event) => {
+  const deltaX = event.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(deltaX) < 50) return;
+  showPhoto(deltaX > 0 ? activePhoto - 1 : activePhoto + 1);
+}, { passive: true });
+
 document.querySelectorAll(".note-card").forEach((card) => {
   card.addEventListener("click", () => {
     const isOpen = card.getAttribute("aria-pressed") === "true";
@@ -190,88 +245,74 @@ document.querySelectorAll(".note-card").forEach((card) => {
   });
 });
 
-// A quiet, original ambient chord loop; audio starts only after the visitor taps the music button.
+// Plays the local song with a gentle fade-in and fade-out.
 const musicToggle = document.querySelector("#music-toggle");
-let audioContext;
-let musicMaster;
-let musicTimer;
-let noteIndex = 0;
-const chordNotes = [
-  [261.63, 329.63, 392, 523.25],
-  [220, 261.63, 329.63, 440],
-  [174.61, 220, 261.63, 349.23],
-  [196, 246.94, 293.66, 392]
-];
+const musicLabel = document.querySelector("#music-label");
+const bgMusic = document.querySelector("#bg-music");
+const TARGET_VOLUME = 0.65;
+let fadeFrame = 0;
+let userPausedMusic = false;
 
-function playTone(frequency, start, duration, volume) {
-  const oscillator = audioContext.createOscillator();
-  const toneGain = audioContext.createGain();
-  oscillator.type = "sine";
-  oscillator.frequency.value = frequency;
-  toneGain.gain.setValueAtTime(0.0001, start);
-  toneGain.gain.exponentialRampToValueAtTime(volume, start + 0.7);
-  toneGain.gain.setTargetAtTime(0.0001, start + duration, 1.5);
-  oscillator.connect(toneGain);
-  toneGain.connect(musicMaster);
-  oscillator.start(start);
-  oscillator.stop(start + duration + 6);
-  oscillator.addEventListener("ended", () => {
-    oscillator.disconnect();
-    toneGain.disconnect();
-  }, { once: true });
+function updateMusicUI(isPlaying) {
+  musicToggle.setAttribute("aria-pressed", String(isPlaying));
+  musicToggle.classList.toggle("is-playing", isPlaying);
+  musicToggle.setAttribute("aria-label", isPlaying ? "Pause Eden by Anendlessocean" : "Play Eden by Anendlessocean");
+  if (musicLabel) musicLabel.textContent = isPlaying ? "Playing" : "Play song";
 }
 
-function playChord() {
-  if (!audioContext || audioContext.state !== "running") return;
-  const now = audioContext.currentTime;
-  chordNotes[noteIndex % chordNotes.length].forEach((frequency, index) => {
-    playTone(frequency, now + index * 0.34, 5.5, index === 0 ? 0.045 : 0.023);
+function fadeVolume(target, duration, onComplete) {
+  window.cancelAnimationFrame(fadeFrame);
+  const startVolume = bgMusic.volume;
+  const startTime = performance.now();
+
+  function step(now) {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    bgMusic.volume = Math.max(0, Math.min(1, startVolume + (target - startVolume) * eased));
+    if (progress < 1) {
+      fadeFrame = window.requestAnimationFrame(step);
+    } else if (onComplete) {
+      onComplete();
+    }
+  }
+  fadeFrame = window.requestAnimationFrame(step);
+}
+
+async function startMusic(fromToggle = false) {
+  if (!bgMusic) return;
+  if (!fromToggle && (userPausedMusic || !bgMusic.paused)) return;
+  userPausedMusic = false;
+  try {
+    if (bgMusic.paused) bgMusic.volume = 0;
+    await bgMusic.play();
+    fadeVolume(TARGET_VOLUME, 1400);
+    updateMusicUI(true);
+  } catch (error) {
+    updateMusicUI(false);
+    musicToggle.setAttribute("aria-label", "Tap to play Eden by Anendlessocean");
+    console.warn("Audio playback could not start yet.", error);
+  }
+}
+
+function stopMusic() {
+  if (!bgMusic) return;
+  userPausedMusic = true;
+  updateMusicUI(false);
+  fadeVolume(0, 650, () => {
+    bgMusic.pause();
   });
-  noteIndex += 1;
 }
 
-async function startMusic() {
-  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextConstructor) {
-    musicToggle.setAttribute("aria-label", "Background music is not supported in this browser");
-    return;
-  }
-  audioContext = audioContext || new AudioContextConstructor();
-  await audioContext.resume();
-  musicMaster = audioContext.createGain();
-  musicMaster.gain.value = 0.55;
-  musicMaster.connect(audioContext.destination);
-  noteIndex = 0;
-  playChord();
-  musicTimer = window.setInterval(playChord, 5200);
-  musicToggle.setAttribute("aria-pressed", "true");
-  musicToggle.setAttribute("aria-label", "Pause soft background music");
-}
-
-async function stopMusic() {
-  window.clearInterval(musicTimer);
-  musicTimer = undefined;
-  if (musicMaster && audioContext) {
-    const masterToStop = musicMaster;
-    musicMaster.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.18);
-    window.setTimeout(() => {
-      masterToStop.disconnect();
-      if (musicMaster === masterToStop) musicMaster = undefined;
-    }, 850);
-  }
-  musicToggle.setAttribute("aria-pressed", "false");
-  musicToggle.setAttribute("aria-label", "Play soft background music");
-}
+bgMusic.addEventListener("error", () => {
+  updateMusicUI(false);
+  musicToggle.setAttribute("aria-label", "Could not load background song");
+  if (musicLabel) musicLabel.textContent = "Unavailable";
+});
 
 musicToggle.addEventListener("click", async () => {
   if (musicToggle.getAttribute("aria-pressed") === "true") {
-    await stopMusic();
+    stopMusic();
     return;
   }
-  try {
-    await startMusic();
-  } catch (error) {
-    musicToggle.setAttribute("aria-label", "Could not start background music");
-    console.error("Could not start background music.", error);
-  }
+  await startMusic(true);
 });
