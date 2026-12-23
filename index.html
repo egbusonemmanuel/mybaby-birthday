@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,9 +9,11 @@
   <title>For Ruth, with love</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <script src="script.js" defer></scriptl>
 </head>
 <body>
   <div class="opening" id="opening" aria-label="Birthday greeting">
@@ -31,6 +34,8 @@
     <span class="opening-footer">A celebration of you, from me <span aria-hidden="true">♡</span></span>
   </div>
 
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
   <main class="site" id="site" inert>
     <header class="site-header" id="site-header">
       <a class="wordmark" href="#home" aria-label="Ruth, with love">R<span>♡</span></a>
@@ -43,7 +48,7 @@
     </header>
 
     <section class="hero" id="home" tabindex="-1">
-      <div class="hero-stars" aria-hidden="true"></div>
+      <div class="hero-stars" id="hero-stars" aria-hidden="true"></div>
       <div class="hero-copy">
         <span class="eyebrow"><span aria-hidden="true">✦</span> Today is all about you <span aria-hidden="true">✦</span></span>
         <h1>To my favourite<br>person, <span>Ruth.</span></h1>
@@ -70,6 +75,7 @@
         </div>
         <p class="section-intro">Some of my favourite memories have you in them. Tap a photo to take a closer look.</p>
       </div>
+      <div class="gallery-filters" id="gallery-filters" role="tablist" aria-label="Filter memories by chapter"></div>
       <div class="photo-grid" id="photo-grid" aria-label="Photo memories with Ruth"></div>
       <p class="gallery-footnote"><span aria-hidden="true">✧</span> Every picture is a little piece of my heart.</p>
     </section>
@@ -121,9 +127,31 @@
           <p>I hope this next chapter brings you beautiful surprises, the kind of joy that sneaks up on you, and every good thing your heart has been wishing for. You deserve to feel celebrated today, and every day.</p>
           <p>Thank you for being exactly, wonderfully you. Whatever this year holds, I’m so glad we get to make more memories together.</p>
         </div>
-        <div class="letter-signature"><span>All my love,</span><strong>Emmanuel</strong><span class="signature-heart" aria-hidden="true">♡</span></div>
+        <div class="letter-footer">
+          <div class="letter-signature"><span>All my love,</span><strong>Emmanuel</strong><span class="signature-heart" aria-hidden="true">♡</span></div>
+          <div class="wax-seal" aria-hidden="true"><span>R</span></div>
+        </div>
       </div>
       <span class="letter-side-ornament" aria-hidden="true">✧</span>
+    </section>
+
+    <section class="wish-section section-shell" id="wish">
+      <div class="wish-card">
+        <span class="eyebrow"><span aria-hidden="true">04 /</span> One last thing</span>
+        <h2>Make a <span>wish.</span></h2>
+        <p class="wish-subtitle" id="wish-subtitle">Close your eyes, think of something wonderful, and tap the candle to blow it out.</p>
+        <button class="candle-stage" id="candle-button" type="button" aria-label="Blow out the birthday candle and make a wish" aria-pressed="false">
+          <span class="candle-glow" aria-hidden="true"></span>
+          <span class="candle-smoke" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="candle-flame" aria-hidden="true"><span class="flame-inner"></span></span>
+          <span class="candle-wick" aria-hidden="true"></span>
+          <span class="candle-body" aria-hidden="true"></span>
+          <span class="candle-plate" aria-hidden="true"></span>
+        </button>
+        <p class="wish-result" id="wish-result" aria-live="polite">May this new year bring you endless peace, laughter, and every good thing your heart holds. Happy Birthday, Ruth. ♡</p>
+        <button class="wish-relight" id="wish-relight" type="button" hidden>Light it again ✧</button>
+        <canvas class="wish-canvas" id="wish-canvas" aria-hidden="true"></canvas>
+      </div>
     </section>
 
     <footer class="site-footer">
@@ -142,6 +170,7 @@
     <span class="music-copy">
       <span class="music-label" id="music-label">Play song</span>
       <span class="music-track">Eden · Anendlessocean</span>
+      <span class="music-progress" aria-hidden="true"><span class="music-progress-bar" id="music-progress-bar"></span></span>
     </span>
   </button>
 

@@ -137,13 +137,34 @@ window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
 const siteHeader = document.querySelector("#site-header");
+const scrollProgress = document.querySelector("#scroll-progress");
 window.addEventListener("scroll", () => {
-  siteHeader.classList.toggle("is-scrolled", window.scrollY > 36);
+  const scrollY = window.scrollY;
+  siteHeader.classList.toggle("is-scrolled", scrollY > 36);
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  if (scrollProgress && maxScroll > 0) {
+    scrollProgress.style.width = `${Math.min(100, (scrollY / maxScroll) * 100)}%`;
+  }
 }, { passive: true });
+
+// Add subtle twinkling stars to the hero background.
+const heroStars = document.querySelector("#hero-stars");
+if (heroStars && !reducedMotion) {
+  for (let i = 0; i < 22; i += 1) {
+    const star = document.createElement("span");
+    star.className = "ambient-star";
+    star.style.left = `${Math.random() * 100}%`;
+    star.style.top = `${Math.random() * 100}%`;
+    star.style.setProperty("--star-size", `${1.5 + Math.random() * 2}px`);
+    star.style.setProperty("--star-duration", `${3.8 + Math.random() * 4.5}s`);
+    star.style.setProperty("--star-delay", `${Math.random() * 5}s`);
+    heroStars.append(star);
+  }
+}
 
 // Reveal sections and cards gently as the visitor scrolls.
 function initScrollReveals() {
-  const targets = document.querySelectorAll(".section-heading, .photo-card, .notes-heading, .note-card, .letter, .gallery-footnote");
+  const targets = document.querySelectorAll(".section-heading, .photo-card, .notes-heading, .note-card, .letter, .wish-card, .gallery-footnote");
   if (reducedMotion || !("IntersectionObserver" in window)) {
     targets.forEach((el) => el.classList.add("is-in-view"));
     return;
@@ -176,7 +197,46 @@ memories.forEach((memory, index) => {
   photoGrid.append(figure);
 });
 
-document.querySelectorAll(".section-heading, .notes-heading, .note-card, .letter, .gallery-footnote").forEach((el, index) => {
+// Render chapter filter pills so 27 photos feel curated and easy to browse.
+const galleryFilters = document.querySelector("#gallery-filters");
+const chapterDefs = [
+  { id: "all", label: "All memories", match: () => true },
+  { id: "early", label: "May – Jul", match: (m) => /May|June|July/.test(m.date) },
+  { id: "autumn", label: "Aug – Oct", match: (m) => /August|October/.test(m.date) },
+  { id: "birthday", label: "Birthday Shoot", match: (m) => /December/.test(m.date) }
+];
+let activeChapter = "all";
+
+chapterDefs.forEach((chapter) => {
+  const count = memories.filter(chapter.match).length;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `filter-pill${chapter.id === "all" ? " is-active" : ""}`;
+  button.setAttribute("role", "tab");
+  button.setAttribute("aria-selected", String(chapter.id === "all"));
+  button.dataset.chapter = chapter.id;
+  button.innerHTML = `${chapter.label}<span>${count}</span>`;
+  galleryFilters.append(button);
+});
+
+galleryFilters.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-chapter]");
+  if (!button) return;
+  activeChapter = button.dataset.chapter;
+  const def = chapterDefs.find((c) => c.id === activeChapter) || chapterDefs[0];
+  galleryFilters.querySelectorAll(".filter-pill").forEach((pill) => {
+    const isActive = pill === button;
+    pill.classList.toggle("is-active", isActive);
+    pill.setAttribute("aria-selected", String(isActive));
+  });
+  photoGrid.querySelectorAll(".photo-card").forEach((card, index) => {
+    const show = def.match(memories[index]);
+    card.classList.toggle("is-filtered-out", !show);
+    if (show) card.classList.add("is-in-view");
+  });
+});
+
+document.querySelectorAll(".section-heading, .notes-heading, .note-card, .letter, .wish-card, .gallery-footnote").forEach((el, index) => {
   el.classList.add("reveal");
   if (el.classList.contains("note-card")) {
     el.style.setProperty("--reveal-delay", `${(index % 4) * 85}ms`);
@@ -248,10 +308,18 @@ document.querySelectorAll(".note-card").forEach((card) => {
 // Plays the local song with a gentle fade-in and fade-out.
 const musicToggle = document.querySelector("#music-toggle");
 const musicLabel = document.querySelector("#music-label");
+const musicProgressBar = document.querySelector("#music-progress-bar");
 const bgMusic = document.querySelector("#bg-music");
 const TARGET_VOLUME = 0.65;
 let fadeFrame = 0;
 let userPausedMusic = false;
+
+if (bgMusic && musicProgressBar) {
+  bgMusic.addEventListener("timeupdate", () => {
+    if (!bgMusic.duration) return;
+    musicProgressBar.style.width = `${(bgMusic.currentTime / bgMusic.duration) * 100}%`;
+  });
+}
 
 function updateMusicUI(isPlaying) {
   musicToggle.setAttribute("aria-pressed", String(isPlaying));
@@ -316,3 +384,78 @@ musicToggle.addEventListener("click", async () => {
   }
   await startMusic(true);
 });
+
+// Interactive birthday candle wish moment.
+const wishSection = document.querySelector(".wish-card");
+const candleButton = document.querySelector("#candle-button");
+const wishSubtitle = document.querySelector("#wish-subtitle");
+const wishRelight = document.querySelector("#wish-relight");
+const wishCanvas = document.querySelector("#wish-canvas");
+const wishCtx = wishCanvas ? wishCanvas.getContext("2d") : null;
+
+function burstWishSparks() {
+  if (!wishCanvas || !wishCtx || reducedMotion) return;
+  const rect = wishCanvas.getBoundingClientRect();
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  wishCanvas.width = Math.floor(rect.width * ratio);
+  wishCanvas.height = Math.floor(rect.height * ratio);
+  wishCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  const originX = rect.width / 2;
+  const originY = rect.height * 0.48;
+  const sparks = Array.from({ length: 48 }, (_, i) => {
+    const angle = (Math.PI * 2 * i) / 48 + Math.random() * 0.25;
+    const speed = 1 + Math.random() * 3.8;
+    return {
+      x: originX,
+      y: originY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.9,
+      size: 1.5 + Math.random() * 2.5,
+      life: 1,
+      decay: 0.01 + Math.random() * 0.012
+    };
+  });
+
+  function drawSparks() {
+    wishCtx.clearRect(0, 0, rect.width, rect.height);
+    let alive = false;
+    sparks.forEach((s) => {
+      s.life -= s.decay;
+      if (s.life <= 0) return;
+      alive = true;
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.035;
+      wishCtx.globalAlpha = s.life;
+      wishCtx.fillStyle = "#f4dca0";
+      wishCtx.beginPath();
+      wishCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      wishCtx.fill();
+    });
+    wishCtx.globalAlpha = 1;
+    if (alive) window.requestAnimationFrame(drawSparks);
+    else wishCtx.clearRect(0, 0, rect.width, rect.height);
+  }
+  window.requestAnimationFrame(drawSparks);
+}
+
+if (candleButton && wishSection) {
+  candleButton.addEventListener("click", () => {
+    if (wishSection.classList.contains("is-blown")) return;
+    wishSection.classList.add("is-blown");
+    candleButton.setAttribute("aria-pressed", "true");
+    if (wishSubtitle) wishSubtitle.textContent = "Your wish has been sent up into the night. ✨";
+    if (wishRelight) wishRelight.hidden = false;
+    burstWishSparks();
+  });
+}
+
+if (wishRelight && candleButton && wishSection) {
+  wishRelight.addEventListener("click", () => {
+    wishSection.classList.remove("is-blown");
+    candleButton.setAttribute("aria-pressed", "false");
+    if (wishSubtitle) wishSubtitle.textContent = "Close your eyes, think of something wonderful, and tap the candle to blow it out.";
+    wishRelight.hidden = true;
+  });
+}
